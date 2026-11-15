@@ -1,0 +1,828 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>AgriVision | My Field</title>
+
+    <!-- MAIN STYLESHEET -->
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/style.css') }}">
+
+    <!-- LEAFLET MAP CSS -->
+    <link rel="stylesheet"
+          href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+
+    <!-- LEAFLET DRAW CSS -->
+    <link rel="stylesheet"
+          href="https://cdnjs.cloudflare.com/ajax/libs/leaflet.draw/1.0.4/leaflet.draw.css">
+
+</head>
+
+<body>
+
+<div class="app">
+
+    <!-- SIDEBAR -->
+    <aside class="sidebar">
+
+        <div class="logo">
+            <span class="logo-icon"></span>
+            AgriVision
+        </div>
+
+        <nav>
+
+            <button class="nav-item active"
+                    data-page="field">
+                01 &nbsp; My Field
+            </button>
+
+            <button class="nav-item"
+                    data-page="change">
+                02 &nbsp; Field Change
+            </button>
+
+            <button class="nav-item"
+                    data-page="ground">
+                03 &nbsp; Ground Check
+            </button>
+
+            <button class="nav-item"
+                    data-page="priorities">
+                04 &nbsp; Priorities
+            </button>
+
+            <button class="nav-item"
+                    data-page="rotations">
+                05 &nbsp; Rotations
+            </button>
+
+            <button class="nav-item"
+                    data-page="compare">
+                06 &nbsp; Compare Futures
+            </button>
+
+            <button class="nav-item"
+                    data-page="why">
+                07 &nbsp; Why This?
+            </button>
+            <button class="nav-item" data-page="crops">
+    08 &nbsp; Crop & Seed Explorer
+</button>
+
+        </nav>
+
+        <div class="sidebar-footer">
+            Earth observations
+            <br>
+            NASA POWER · SMAP · GPM
+        </div>
+
+    </aside>
+
+
+    <!-- MAIN CONTENT -->
+    <main class="main-content">
+
+        <!-- PAGE HEADER -->
+        <header class="page-header">
+
+            <div>
+                <h1 id="page-title">
+                    My Field
+                </h1>
+
+                <p id="page-description">
+                    Draw your field boundary.
+                    AgriVision will connect Earth observations
+                    with your field history.
+                </p>
+            </div>
+
+            <span id="step-label">
+                STEP 1 / 7
+            </span>
+
+        </header>
+
+
+        <!-- PAGE 1 — MY FIELD -->
+        <section id="field-page"
+                 class="page active">
+
+            <div class="field-layout">
+
+                <!-- MAP PANEL -->
+                <div class="panel">
+
+                    <div class="panel-heading">
+
+                        <div>
+                            <h2>Field boundary</h2>
+
+                            <p class="muted">
+                                Select an area by drawing a polygon
+                            </p>
+                        </div>
+
+                        <span class="tag">
+                            Interactive map
+                        </span>
+
+                    </div>
+
+                    <!-- LEAFLET MAP -->
+                    <div id="field-map"></div>
+
+                    <!-- MAP FOOTER -->
+                    <div class="map-footer">
+
+                        <span class="tag">
+                            OpenStreetMap
+                        </span>
+
+                        <span class="tag"
+                              id="boundary-status">
+                            No boundary selected
+                        </span>
+
+                    </div>
+
+                </div>
+
+
+                <!-- FIELD DETAILS PANEL -->
+                <div class="panel field-details">
+
+                    <h2>Field 01</h2>
+
+                    <p class="muted"
+                       id="location-text">
+                        Select your field on the map
+                    </p>
+
+                    <!-- FIELD STATISTICS -->
+                    <div class="stat-grid">
+
+                        <div class="stat">
+                            <span>Area</span>
+
+                            <strong id="area-value">
+                                — ha
+                            </strong>
+                        </div>
+
+                        <div class="stat">
+                            <span>Boundary</span>
+
+                            <strong id="points-value">
+                                0 points
+                            </strong>
+                        </div>
+
+                    </div>
+
+
+                    <!-- DATA READINESS -->
+                    <h3>Data readiness</h3>
+
+                    <div class="status-row">
+                        <span>Earth observations</span>
+
+                        <span class="tag">
+                            Not connected
+                        </span>
+                    </div>
+
+                    <div class="status-row">
+                        <span>Field boundary</span>
+
+                        <span class="tag"
+                              id="field-status">
+                            Not set
+                        </span>
+                    </div>
+
+                    <div class="status-row">
+                        <span>Ground check</span>
+
+                        <span class="tag">
+                            Not started
+                        </span>
+                    </div>
+
+
+                    <!-- NEXT STEP -->
+                    <div class="next-box">
+
+                        <small>NEXT</small>
+
+                        <p>
+                            Draw your land boundary
+                            to begin field analysis.
+                        </p>
+
+                    </div>
+
+
+                    <!-- SAVE FIELD SECTION -->
+                    <div class="save-field-section">
+
+                        <h3>Save your field</h3>
+
+                        <label for="field-name">
+                            Field name
+                        </label>
+
+                        <input
+                            type="text"
+                            id="field-name"
+                            placeholder="Example: North Farm"
+                            maxlength="120"
+                        >
+
+                        <button
+                            id="save-field-button"
+                            class="primary-button"
+                            type="button"
+                            disabled>
+                            Save Field
+                        </button>
+
+                        <p id="save-message"
+                           role="status"></p>
+
+                        <!-- SAVED FIELDS -->
+                        <h3>My Saved Fields</h3>
+
+                        <div id="saved-fields-list">
+                            Loading saved fields...
+                        </div>
+
+                    </div>
+
+
+                    <!-- ANALYZE FIELD BUTTON -->
+                    <button
+                        id="analyze-button"
+                        class="primary-button"
+                        type="button"
+                        disabled>
+                        Analyze field →
+                    </button>
+
+                </div>
+
+            </div>
+
+        </section>
+
+
+        <!-- PAGE 2 — HISTORICAL CLIMATE -->
+        <section id="climate-page"
+                 class="page">
+
+            <div class="panel">
+
+                <h2>Your Field Is Changing</h2>
+
+                <p class="muted">
+                    Historical climate observations
+                    from NASA POWER
+                </p>
+
+
+                <!-- CLIMATE CONTROLS -->
+                <div class="climate-controls">
+
+                    <div>
+                        <label for="climate-field">
+                            Select field
+                        </label>
+
+                        <select id="climate-field"></select>
+                    </div>
+
+                    <div>
+                        <label for="climate-year">
+                            Select year
+                        </label>
+
+                        <select id="climate-year"></select>
+                    </div>
+
+                    <button
+                        id="load-climate"
+                        type="button"
+                        class="primary-button">
+                        Load Climate Data
+                    </button>
+
+                </div>
+
+
+                <!-- CLIMATE STATUS -->
+                <p id="climate-status"
+                   role="status"></p>
+
+
+                <!-- CLIMATE SUMMARY -->
+                <div class="climate-summary">
+
+                    <div class="stat">
+
+                        <span>
+                            Average temperature
+                        </span>
+
+                        <strong id="climate-temperature">
+                            —
+                        </strong>
+
+                    </div>
+
+                    <div class="stat">
+
+                        <span>
+                            Total precipitation
+                        </span>
+
+                        <strong id="climate-rainfall">
+                            —
+                        </strong>
+
+                    </div>
+
+                </div>
+
+
+                <!-- CLIMATE CHANGE COMPARISON -->
+                <div class="climate-comparison">
+
+                    <h3>Changes Since 2006</h3>
+
+                    <div class="stat-grid">
+
+                        <div class="stat">
+                            <span>Temperature difference</span>
+
+                            <strong id="temperature-change">
+                                —
+                            </strong>
+                        </div>
+
+                        <div class="stat">
+                            <span>Precipitation difference</span>
+
+                            <strong id="rainfall-change">
+                                —
+                            </strong>
+                        </div>
+
+                    </div>
+
+                </div>
+
+
+                <!-- TEMPERATURE CHART -->
+                <h3>Monthly Temperature</h3>
+
+                <div class="climate-chart">
+                    <canvas id="temperature-chart"></canvas>
+                </div>
+
+
+                <!-- PRECIPITATION CHART -->
+                <h3>Monthly Precipitation</h3>
+
+                <div class="climate-chart">
+                    <canvas id="rainfall-chart"></canvas>
+                </div>
+
+
+                <!-- DATA SOURCE NOTE -->
+                <p class="muted"
+                   id="climate-note"></p>
+
+
+                <!-- SATELLITE VEGETATION MONITORING -->
+                <section class="satellite-monitoring">
+
+                    <h3>Satellite Vegetation Monitoring</h3>
+
+                    <p class="muted">
+                        Explore real Landsat satellite observations
+                        for your saved agricultural field.
+                    </p>
+
+                    <button
+                        id="load-landsat"
+                        type="button"
+                        class="primary-button">
+                        Search Landsat Images
+                    </button>
+
+                    <p id="landsat-status"
+                       role="status"></p>
+
+                    <div id="landsat-results"></div>
+
+<!-- NASA SATELLITE MAP -->
+<div class="nasa-satellite-section">
+    <h3>Historical Satellite Observations</h3>
+
+   <p>
+    Explore historical Landsat satellite observations
+    for your selected agricultural field.
+    Images are identified by their actual acquisition dates.
+</p>
+
+    <label for="nasa-image-date">Observation date:</label>
+    <input
+        type="date"
+        id="nasa-image-date"
+        value="2025-08-28"
+    >
+
+    <button type="button" id="load-nasa-image">
+        Load Historical Satellite Observations
+    </button>
+
+    <p id="nasa-image-status"></p>
+    <div id="historical-image-results"></div>
+    <div
+        id="nasa-satellite-map"
+        style="height: 450px; width: 100%; margin-top: 15px;"
+    ></div>
+
+    <p>
+        Source: NASA GIBS — MODIS Terra True Color.
+        Satellite imagery is for visualization,
+        not field-level NDVI calculation.
+    </p>
+</div>
+
+
+                </section>
+
+            </div>
+
+        </section>
+
+
+<!-- PAGE 3 — GROUND CHECK -->
+<section id="ground-page" class="page">
+    <div class="panel">
+        <h2>Ground Check</h2>
+        <p class="muted">
+            Record soil measurements for your saved field.
+        </p>
+
+        <div class="save-field-section">
+            <h3>Select your field</h3>
+
+            <label for="ground-field">Saved field</label>
+            <select id="ground-field" required>
+                <option value="">Select a field</option>
+            </select>
+
+            <h3>Soil measurements</h3>
+
+            <form id="ground-form">
+                <label for="ground-ph">Soil pH (0–14)</label>
+                <input id="ground-ph" type="number"
+                       min="0" max="14" step="0.1"
+                       placeholder="Enter measured pH">
+
+                <label for="ground-moisture">Soil moisture (%)</label>
+                <input id="ground-moisture" type="number"
+                       min="0" max="100" step="0.1"
+                       placeholder="Enter measured moisture">
+
+                <label for="ground-temperature">Soil temperature (°C)</label>
+                <input id="ground-temperature" type="number"
+                       min="-50" max="80" step="0.1"
+                       placeholder="Enter measured temperature">
+
+                <label for="ground-texture">Soil texture</label>
+                <select id="ground-texture">
+                    <option value="">Not measured</option>
+                    <option value="sand">Sand</option>
+                    <option value="loamy_sand">Loamy sand</option>
+                    <option value="sandy_loam">Sandy loam</option>
+                    <option value="loam">Loam</option>
+                    <option value="silt_loam">Silt loam</option>
+                    <option value="silt">Silt</option>
+                    <option value="sandy_clay_loam">Sandy clay loam</option>
+                    <option value="clay_loam">Clay loam</option>
+                    <option value="silty_clay_loam">Silty clay loam</option>
+                    <option value="sandy_clay">Sandy clay</option>
+                    <option value="silty_clay">Silty clay</option>
+                    <option value="clay">Clay</option>
+                </select>
+
+                <label for="ground-date">Measurement date</label>
+                <input id="ground-date" type="date" required>
+
+                <label for="ground-source">Measurement source</label>
+                <select id="ground-source">
+                    <option value="manual">Manual measurement</option>
+                    <option value="sensor">Sensor reading</option>
+                    <option value="laboratory">Laboratory test</option>
+                </select>
+
+                <button type="submit" class="primary-button">
+                    Save Soil Measurement
+                </button>
+            </form>
+
+            <p id="ground-message" role="status"></p>
+        </div>
+
+        <h3>Measurement history</h3>
+        <div id="ground-history">
+            Select a saved field to view its measurements.
+        </div>
+    </div>
+</section>
+
+        <!-- PAGES 3–7 — PLACEHOLDERS -->
+        <section id="other-page"
+                 class="page">
+
+            <div class="panel">
+
+                <h2 id="other-heading"></h2>
+
+                <p>
+                    This section will be implemented
+                    in the next development stage.
+                </p>
+
+            </div>
+
+        </section>
+
+
+<!-- PAGE 8 — CROP & SEED EXPLORER -->
+<section id="crops-page" class="page">
+    <div class="panel">
+        <h2>Crop & Seed Explorer</h2>
+        <p>Search crops, explore varieties and view growing requirements.</p>
+
+        <div style="display:flex;gap:12px;margin:20px 0;flex-wrap:wrap;">
+            <input
+                type="search"
+                id="crop-search"
+                placeholder="Search apple, wheat, tomato..."
+                style="flex:1;min-width:220px;padding:12px;"
+            >
+
+            <button type="button" id="crop-search-button">
+                Search
+            </button>
+        </div>
+
+        <div id="crop-results" aria-live="polite">
+            Search for a crop to see its details.
+        </div>
+    </div>
+</section>
+
+    </main>
+
+</div>
+
+
+<!-- JAVASCRIPT LIBRARIES -->
+
+<!-- LEAFLET MAP -->
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+<!-- LEAFLET DRAW -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet.draw/1.0.4/leaflet.draw.js"></script>
+
+<!-- CHART.JS — HISTORICAL CLIMATE GRAPHS -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.8/dist/chart.umd.min.js"></script>
+
+<!-- AGRIVISION APPLICATION — LOAD ONLY ONCE -->
+<script src="{{ url_for('static', filename='js/app.js') }}"></script>
+
+<style>
+.demo-panel {
+    padding: 22px;
+    background: #fff;
+    border: 1px solid #dbe3ef;
+    border-radius: 12px;
+    margin-top: 18px;
+}
+.demo-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 16px;
+    margin: 18px 0;
+}
+.demo-card {
+    padding: 20px;
+    border: 1px solid #dbe3ef;
+    border-radius: 10px;
+    background: #f8fafc;
+}
+.demo-card h3 { margin: 0 0 12px; }
+.demo-card p { line-height: 1.6; }
+.demo-tag {
+    display: inline-block;
+    background: #e8f1ff;
+    color: #245fa5;
+    padding: 6px 10px;
+    border-radius: 6px;
+    font-size: 12px;
+}
+.demo-action {
+    background: #2864b4;
+    color: white;
+    border: 0;
+    border-radius: 7px;
+    padding: 12px 18px;
+    cursor: pointer;
+    margin-top: 12px;
+}
+.demo-action:hover { background: #174c90; }
+.demo-flow {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    align-items: center;
+    margin-top: 18px;
+}
+.demo-flow span {
+    padding: 14px 18px;
+    background: #eaf2ff;
+    border-radius: 8px;
+}
+</style>
+
+<script>
+document.addEventListener("DOMContentLoaded", () => {
+
+    const prototypes = {
+        priorities: `
+            <div class="demo-panel">
+                <span class="demo-tag">Concept Preview</span>
+                <h2>Smart Farming Priorities</h2>
+                <p>Plan the next actions for your field using
+                soil measurements, climate observations and crop requirements.</p>
+                <div class="demo-grid">
+                    <div class="demo-card">
+                        <h3>Water Management</h3>
+                        <p>Review soil moisture and potential irrigation needs.</p>
+                        <span class="demo-tag">Monitoring</span>
+                    </div>
+                    <div class="demo-card">
+                        <h3>Soil Health</h3>
+                        <p>Monitor soil pH, temperature and texture.</p>
+                        <span class="demo-tag">Monitoring</span>
+                    </div>
+                    <div class="demo-card">
+                        <h3>Crop Planning</h3>
+                        <p>Compare growing requirements before selecting crops.</p>
+                        <span class="demo-tag">Planning</span>
+                    </div>
+                </div>
+                <button class="demo-action" disabled>
+                    Generate Field Priorities — Coming Soon
+                </button>
+            </div>`,
+
+        rotations: `
+            <div class="demo-panel">
+                <span class="demo-tag">Concept Preview</span>
+                <h2>Crop Rotation Planner</h2>
+                <p>Explore crop sequences and plan future planting seasons.</p>
+                <div class="demo-flow">
+                    <span>Season 1: Wheat</span>
+                    <strong>→</strong>
+                    <span>Season 2: Legumes</span>
+                    <strong>→</strong>
+                    <span>Season 3: Maize</span>
+                </div>
+                <p>This sequence is illustrative, not a field-specific recommendation.</p>
+                <div class="demo-grid">
+                    <div class="demo-card">
+                        <h3>Rotation Timeline</h3>
+                        <p>Visualize past and planned crops.</p>
+                    </div>
+                    <div class="demo-card">
+                        <h3>Soil Considerations</h3>
+                        <p>Consider nutrient management and crop families.</p>
+                    </div>
+                    <div class="demo-card">
+                        <h3>Season Planning</h3>
+                        <p>Compare possible planting sequences.</p>
+                    </div>
+                </div>
+                <button class="demo-action" disabled>
+                    Build Rotation Plan — Coming Soon
+                </button>
+            </div>`,
+
+        compare: `
+            <div class="demo-panel">
+                <span class="demo-tag">Concept Preview</span>
+                <h2>Compare Farming Futures</h2>
+                <p>Compare possible management strategies before making decisions.</p>
+                <div class="demo-grid">
+                    <div class="demo-card">
+                        <h3>Scenario A</h3>
+                        <p><strong>Current practices</strong></p>
+                        <p>Maintain the existing management approach.</p>
+                    </div>
+                    <div class="demo-card">
+                        <h3>Scenario B</h3>
+                        <p><strong>Water-focused strategy</strong></p>
+                        <p>Explore irrigation adjustments.</p>
+                    </div>
+                    <div class="demo-card">
+                        <h3>Scenario C</h3>
+                        <p><strong>Crop diversification</strong></p>
+                        <p>Explore alternative crop choices and rotations.</p>
+                    </div>
+                </div>
+                <p>Predicted yields, water savings and financial outcomes
+                are not yet calculated.</p>
+                <button class="demo-action" disabled>
+                    Run Scenario Comparison — Coming Soon
+                </button>
+            </div>`,
+
+        why: `
+            <div class="demo-panel">
+                <span class="demo-tag">Concept Preview</span>
+                <h2>Why This Recommendation?</h2>
+                <p>AgriVision is designed to explain the evidence behind
+                its future agricultural recommendations.</p>
+                <div class="demo-grid">
+                    <div class="demo-card">
+                        <h3>Satellite Observations</h3>
+                        <p>NASA POWER climate data and available satellite imagery.</p>
+                    </div>
+                    <div class="demo-card">
+                        <h3>Ground Measurements</h3>
+                        <p>Recorded soil pH, moisture, temperature and texture.</p>
+                    </div>
+                    <div class="demo-card">
+                        <h3>Crop Requirements</h3>
+                        <p>Compare field conditions with verified growing requirements.</p>
+                    </div>
+                </div>
+                <div class="demo-flow">
+                    <span>Earth Observations</span>
+                    <strong>+</strong>
+                    <span>Ground Data</span>
+                    <strong>+</strong>
+                    <span>Crop Database</span>
+                    <strong>→</strong>
+                    <span>Explainable Recommendations</span>
+                </div>
+                <p>Automated recommendations are planned but not yet implemented.</p>
+            </div>`
+    };
+
+    const pageIds = {
+        priorities: "other-page",
+        rotations: "other-page",
+        compare: "other-page",
+        why: "other-page"
+    };
+
+    document.querySelectorAll(".nav-item").forEach(button => {
+        button.addEventListener("click", () => {
+            const name = button.dataset.page;
+
+            if (!prototypes[name]) return;
+
+            const target = document.getElementById(pageIds[name]);
+            if (!target) return;
+
+            let container = document.getElementById("agrivision-demo");
+
+            if (!container) {
+                container = document.createElement("div");
+                container.id = "agrivision-demo";
+                target.appendChild(container);
+            }
+
+            container.innerHTML = prototypes[name];
+        });
+    });
+});
+</script>
+
+</body>
+</html>
