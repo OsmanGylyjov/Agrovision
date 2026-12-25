@@ -1,6 +1,5 @@
 AgriVision
 TECHNICAL PROJECT DOCUMENTATION  |  Prototype overview  |  December 2026
-Repository: https://github.com/OsmanGylyjov/AgroVision
 1. Executive summary
 AgriVision is a web-based agricultural planning prototype that brings field mapping, historical climate information, satellite-scene discovery, soil observations, and crop reference data into a single interface. Its objective is to provide a foundation for evidence-based field monitoring and future farm-management recommendations.
 2. Problem and approach
